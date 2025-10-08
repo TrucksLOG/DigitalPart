@@ -1,0 +1,292 @@
+﻿<Window x:Class="DigitalPart.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:fa="http://schemas.fontawesome.io/icons/"
+        xmlns:local="clr-namespace:DigitalPart" xmlns:local1="clr-namespace:DigitalPart.Classes"
+        mc:Ignorable="d"
+        Title="DigitalPart" Height="450" Width="800" WindowStartupLocation="CenterScreen" WindowState="Maximized">
+    <Window.Resources>
+        
+        <SolidColorBrush x:Key="TabBackground" Color="#2D2D30"/>
+        <SolidColorBrush x:Key="TabSelected" Color="#007ACC"/>
+        <SolidColorBrush x:Key="TabHover" Color="#3E3E42"/>
+        <SolidColorBrush x:Key="TabForeground" Color="White"/>
+
+        <!-- Stil für TabItem -->
+        <Style TargetType="TabItem">
+            <Setter Property="MinWidth" Value="130"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="MinHeight" Value="30"/>
+
+            <Setter Property="Background" Value="#EEE"/>
+
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="5" BorderBrush="Gray" BorderThickness="1">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+      
+
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#DDEEFF"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- HeaderTemplate mit Icon und Text -->
+        <DataTemplate x:Key="TabHeaderTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,5,0"/>
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <TabControl SelectionChanged="TabControl_SelectionChanged">
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <fa:ImageAwesome Icon="Home" Width="16" Height="16" Foreground="DarkSlateGray" Margin="0,0,5,0"/>
+                        <TextBlock Text="Übersicht" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <TextBlock Text="Willkommen zur Übersicht!" Margin="10"/>
+            </TabItem>
+
+            <TabItem x:Name="ProdukteTab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <fa:ImageAwesome Icon="ProductHunt" Width="16" Height="16" Foreground="DarkSlateGray" Margin="0,0,5,0"/>
+                        <TextBlock Text="Produkte" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Grid Margin="10">
+                    <DataGrid x:Name="ProdukteGrid" AutoGenerateColumns="True" IsReadOnly="True">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Produkt löschen" Click="MenuItem_Loeschen_Click"/>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+
+                    </DataGrid>
+                </Grid>
+
+            </TabItem>
+            <TabItem Header="Neues Produkt">
+
+                    <StackPanel Width="400" HorizontalAlignment="Center">
+                        <TextBlock Text="Produkt hinzufügen" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                        <Label Content="Bezeichnung"/>
+                        <TextBox x:Name="txtBezeichnung"/>
+
+                        <Label Content="Bauform"/>
+                        <ComboBox x:Name="cmbBauform" SelectedIndex="0">
+     
+                            <ComboBoxItem Content="Auswahl" IsSelected="True"/>
+                            <!-- THT-Bauformen -->
+                            <ComboBoxItem Content="--- THT-Bauformen ---" IsEnabled="False">
+                                <ComboBoxItem.Style>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="Background" Value="DarkGray"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="Gray"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Padding" Value="5"/>
+                                    </Style>
+                                </ComboBoxItem.Style>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="DIP (Dual Inline Package)"/>
+                            <ComboBoxItem Content="SIP (Single Inline Package)"/>
+                            <ComboBoxItem Content="ZIP (Zigzag Inline Package)"/>
+                            <ComboBoxItem Content="TO-92"/>
+                            <ComboBoxItem Content="TO-220"/>
+                            <ComboBoxItem Content="TO-3"/>
+                            <ComboBoxItem Content="CERDIP"/>
+                            <ComboBoxItem Content="Shrink DIP"/>
+                            <ComboBoxItem Content="PGA (Pin Grid Array)"/>
+                            <ComboBoxItem Content="PPGA (Plastic PGA)"/>
+                            <ComboBoxItem Content="CPGA (Ceramic PGA)"/>
+
+                            <!-- SMD-Bauformen -->
+                            <ComboBoxItem Content="--- SMD-Bauformen ---" IsEnabled="False">
+                                <ComboBoxItem.Style>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="Background" Value="DarkGray"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="Gray"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Padding" Value="5"/>
+                                    </Style>
+                                </ComboBoxItem.Style>
+                            </ComboBoxItem>
+
+                            <ComboBoxItem Content="SOIC (Small Outline IC)"/>
+                            <ComboBoxItem Content="SOJ (Small Outline J-lead)"/>
+                            <ComboBoxItem Content="SSOP (Shrink Small Outline Package)"/>
+                            <ComboBoxItem Content="TSSOP (Thin Shrink Small Outline Package)"/>
+                            <ComboBoxItem Content="TSOP (Thin Small Outline Package)"/>
+                            <ComboBoxItem Content="QFP (Quad Flat Package)"/>
+                            <ComboBoxItem Content="TQFP (Thin QFP)"/>
+                            <ComboBoxItem Content="LQFP (Low Profile QFP)"/>
+                            <ComboBoxItem Content="PLCC (Plastic Leaded Chip Carrier)"/>
+                            <ComboBoxItem Content="BGA (Ball Grid Array)"/>
+                            <ComboBoxItem Content="FBGA (Fine BGA)"/>
+                            <ComboBoxItem Content="LGA (Land Grid Array)"/>
+                            <ComboBoxItem Content="DFN (Dual Flat No-leads)"/>
+                            <ComboBoxItem Content="QFN (Quad Flat No-leads)"/>
+                            <ComboBoxItem Content="CSP (Chip Scale Package)"/>
+                            <ComboBoxItem Content="JLCC (J-leaded Chip Carrier)"/>
+                            <ComboBoxItem Content="LCCC (Leadless Ceramic Chip Carrier)"/>
+                            <ComboBoxItem Content="MLCC (Multi-Layer Ceramic Capacitor)"/>
+                            <ComboBoxItem Content="PSOP (Power SOP)"/>
+                            <ComboBoxItem Content="VQFP (Very QFP)"/>
+                            <ComboBoxItem Content="CBGA (Ceramic BGA)"/>
+                            <ComboBoxItem Content="fpBGA (Flip-Chip BGA)"/>
+                            <ComboBoxItem Content="DLCC (Dual Leadless Chip Carrier)"/>
+                            <ComboBoxItem Content="CFP (Ceramic Flat Package)"/>
+                            <ComboBoxItem Content="BQFP (Bumper QFP)"/>
+                            <ComboBoxItem Content="PQFP (Plastic QFP)"/>
+                            <ComboBoxItem Content="PQFD (Plastic Quad Flat Device)"/>
+                            <ComboBoxItem Content="QSOP (Quarter Size SOP)"/>
+
+                            <!-- Chip-Bauformen (passive Bauteile) -->
+                            <ComboBoxItem Content="--- Chip-Bauformen (passive Bauteile) ---" IsEnabled="False">
+                                <ComboBoxItem.Style>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="Background" Value="DarkGray"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="Gray"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Padding" Value="5"/>
+                                    </Style>
+                                </ComboBoxItem.Style>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="0201"/>
+                            <ComboBoxItem Content="0402"/>
+                            <ComboBoxItem Content="0603"/>
+                            <ComboBoxItem Content="0805"/>
+                            <ComboBoxItem Content="1206"/>
+                            <ComboBoxItem Content="1210"/>
+                            <ComboBoxItem Content="1812"/>
+                            <ComboBoxItem Content="2220"/>
+
+                            <!-- Transistor-/Diode-Gehäuse -->
+                            <ComboBoxItem Content="--- Transistor-/Diode-Gehäuse ---" IsEnabled="False">
+                                <ComboBoxItem.Style>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="Background" Value="DarkGray"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="Gray"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Padding" Value="5"/>
+                                    </Style>
+                                </ComboBoxItem.Style>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="SOT-23"/>
+                            <ComboBoxItem Content="SOT-223"/>
+                            <ComboBoxItem Content="SOT-89"/>
+                            <ComboBoxItem Content="SOT-143"/>
+                            <ComboBoxItem Content="SOT-323"/>
+                            <ComboBoxItem Content="SOT-523"/>
+
+                            <!-- IC-Gehäuse -->
+                            <ComboBoxItem Content="--- IC-Gehäuse ---" IsEnabled="False">
+                                <ComboBoxItem.Style>
+                                    <Style TargetType="ComboBoxItem">
+                                        <Setter Property="Background" Value="DarkGray"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="Gray"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Padding" Value="5"/>
+                                    </Style>
+                                </ComboBoxItem.Style>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="SOIC"/>
+                            <ComboBoxItem Content="SOJ"/>
+                            <ComboBoxItem Content="SSOP"/>
+                            <ComboBoxItem Content="TSSOP"/>
+                            <ComboBoxItem Content="TSOP"/>
+                            <ComboBoxItem Content="QFP"/>
+                            <ComboBoxItem Content="TQFP"/>
+                            <ComboBoxItem Content="LQFP"/>
+                            <ComboBoxItem Content="PLCC"/>
+                            <ComboBoxItem Content="BGA"/>
+                            <ComboBoxItem Content="FBGA"/>
+                            <ComboBoxItem Content="LGA"/>
+                            <ComboBoxItem Content="DFN"/>
+                            <ComboBoxItem Content="QFN"/>
+                            <ComboBoxItem Content="CSP"/>
+                            <ComboBoxItem Content="JLCC"/>
+                            <ComboBoxItem Content="LCCC"/>
+                            <ComboBoxItem Content="PSOP"/>
+                            <ComboBoxItem Content="VQFP"/>
+                            <ComboBoxItem Content="CBGA"/>
+                            <ComboBoxItem Content="fpBGA"/>
+                            <ComboBoxItem Content="DLCC"/>
+                            <ComboBoxItem Content="CFP"/>
+                            <ComboBoxItem Content="BQFP"/>
+                            <ComboBoxItem Content="PQFP"/>
+                            <ComboBoxItem Content="PQFD"/>
+                            <ComboBoxItem Content="QSOP"/>
+
+
+                        </ComboBox>
+
+
+
+                        <Label Content="Bauart"/>
+                        <TextBox x:Name="txtBauart"/>
+
+                        <Label Content="Kategorie"/>
+                        <TextBox x:Name="txtKategorie"/>
+
+                        <Label Content="EK-Preis"/>
+                        <TextBox x:Name="txtEKPreis"/>
+
+                        <Label Content="VK-Preis"/>
+                        <TextBox x:Name="txtVKPreis"/>
+
+                        <Label Content="Lieferant"/>
+                        <TextBox x:Name="txtLieferant"/>
+
+                        <Label Content="Lieferzeit"/>
+                        <TextBox x:Name="txtLieferzeit"/>
+
+                        <Label Content="Lagerort"/>
+                        <TextBox x:Name="txtLagerort"/>
+
+                        <Label Content="Notizen"/>
+                        <TextBox x:Name="txtNotizen"/>
+
+                    <Button Content="Speichern" Margin="0,10,0,0" Click="BtnSpeichern_Click"/>
+                    </StackPanel>
+
+            </TabItem>
+
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <fa:ImageAwesome Icon="Truck" Width="16" Height="16" Foreground="DarkSlateGray" Margin="0,0,5,0"/>
+                        <TextBlock Text="Lieferanten" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <TextBlock Text="Lieferanteninformationen." Margin="10"/>
+            </TabItem>
+        </TabControl>
+
+
+
+    </Grid>
+</Window>
