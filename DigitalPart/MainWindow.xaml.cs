@@ -2,6 +2,8 @@
 using System;
 using System.Data;
 using System.Data.SQLite;
+using System.Net.Http;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -15,13 +17,16 @@ namespace DigitalPart
     {
         private static string dbFile = "Produkte.db";
         private bool produkteGeladen = false;
+        public string Seriennummer { get; private set; }
 
         public MainWindow()
         {
             InitializeComponent();
             DB.CreateDatabase();
-
+           
         }
+
+
         private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (ProdukteTab.IsSelected && !produkteGeladen)
@@ -137,5 +142,24 @@ namespace DigitalPart
             }
         }
 
+        public async Task<bool> IstSeriennummerOnlineGueltig(string seriennummer)
+        {
+            using (var client = new HttpClient())
+            {
+                string url = $"https://zwpc.de/api/check?sn={seriennummer}";
+                try
+                {
+                    var response = await client.GetAsync(url);
+                    string result = await response.Content.ReadAsStringAsync();
+                    return result.Trim().ToLower() == "valid";
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+        }
+
+     
     }
 }
