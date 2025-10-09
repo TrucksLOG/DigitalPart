@@ -2,11 +2,14 @@
 using System;
 using System.Data;
 using System.Data.SQLite;
+using System.Diagnostics;
 using System.Net.Http;
+using System.Security.Policy;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+
 
 namespace DigitalPart
 {
@@ -17,13 +20,33 @@ namespace DigitalPart
     {
         private static string dbFile = "Produkte.db";
         private bool produkteGeladen = false;
-        public string Seriennummer { get; private set; }
+        public static string Seriennummer { get; set; }
 
         public MainWindow()
         {
             InitializeComponent();
-            DB.CreateDatabase();
-           
+
+            // Seriennummer aus Registry lesen
+            string seriennummer = REGISTRY.READ_SN();
+
+            // ViewModel erstellen und setzen
+            var viewModel = new MainViewModel
+            {
+                SERIENNUMMER = seriennummer
+            };
+
+            this.DataContext = viewModel;
+
+            // Sichtbarkeit des Buttons anpassen
+            if (seriennummer != "Ohne Lizenz")
+            {
+                EnterLicense.Content = "Lizenz aktualisieren";
+            } else
+            {
+                EnterLicense.Content = "Seriennummer eingeben";
+            }
+
+
         }
 
 
@@ -142,24 +165,47 @@ namespace DigitalPart
             }
         }
 
-        public async Task<bool> IstSeriennummerOnlineGueltig(string seriennummer)
+        public async Task<string> IstSeriennummerOnlineGueltig(string seriennummer)
         {
             using (var client = new HttpClient())
             {
-                string url = $"https://zwpc.de/api/check?sn={seriennummer}";
+                string url = $"https://zwpc.de/_API/Check_SN.php?sn={seriennummer}";
                 try
                 {
                     var response = await client.GetAsync(url);
                     string result = await response.Content.ReadAsStringAsync();
-                    return result.Trim().ToLower() == "valid";
+                    return result.Trim();
                 }
                 catch
                 {
-                    return false;
+                    return "Ohne Lizenz";
                 }
             }
         }
 
-     
+        private void EnterLicense_Click(object sender, RoutedEventArgs e)
+        {
+            SeriennummerDialog sn = new SeriennummerDialog();
+            sn.ShowDialog();
+        }
+
+        private void GetLicense_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                string url = "https://buymeacoffee.com/reparaturq";
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = url,
+                    UseShellExecute = true // wichtig für Standardbrowser
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fehler beim Öffnen der Webseite: {ex.Message}", "Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
+        }
     }
 }

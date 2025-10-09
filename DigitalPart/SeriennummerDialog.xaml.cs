@@ -1,17 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using DigitalPart.Classes;
+using System;
 using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace DigitalPart
 {
@@ -27,13 +18,33 @@ namespace DigitalPart
             InitializeComponent();
         }
 
-        private void OK_Click(object sender, RoutedEventArgs e)
+        private async void OK_Click(object sender, RoutedEventArgs e)
         {
             Seriennummer = txtSeriennummer.Text.Trim();
-            if (!IstSeriennummerOnlineGueltig(Seriennummer).Result == false)
+
+            if (string.IsNullOrWhiteSpace(Seriennummer))
             {
                 MessageBox.Show("Bitte geben Sie eine Seriennummer ein.", "Hinweis", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
+            }
+
+            string validierung = await IstSeriennummerOnlineGueltig(Seriennummer);
+
+            if (validierung == "Ohne Lizenz")
+            {
+                MessageBox.Show("Die Seriennummer ist ungültig.", "Hinweis", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            } else
+            {
+                REGISTRY.WRITE_SN(validierung);
+
+                // Sicherer Zugriff auf das ViewModel
+                if (DataContext is MainViewModel vm)
+                {
+                    vm.SERIENNUMMER = validierung;
+                }
+
+
             }
 
             DialogResult = true;
@@ -46,24 +57,28 @@ namespace DigitalPart
             Close();
         }
 
-
-        public async Task<bool> IstSeriennummerOnlineGueltig(string seriennummer)
+        public async Task<string> IstSeriennummerOnlineGueltig(string seriennummer)
         {
             using (var client = new HttpClient())
             {
-                string url = $"https://zwpc.de/api/check?sn={seriennummer}";
+                string url = $"https://zwpc.de/_API/Check_SN.php?sn={Uri.EscapeDataString(seriennummer)}";
+
                 try
                 {
                     var response = await client.GetAsync(url);
+                    response.EnsureSuccessStatusCode(); // wirft Ausnahme bei HTTP-Fehlern
                     string result = await response.Content.ReadAsStringAsync();
-                    return result.Trim().ToLower() == "valid";
+                    return result.Trim();
                 }
-                catch
+                catch (Exception ex)
                 {
-                    return false;
+                    // Optional: Logging oder detaillierte Fehlermeldung
+                    MessageBox.Show($"Fehler bei der Onlineprüfung: {ex.Message}", "Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return "Ohne Lizenz";
                 }
             }
         }
+
 
     }
 }

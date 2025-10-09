@@ -1,7 +1,5 @@
-﻿using System.Data;
-using System.Data.SQLite;
+﻿using System.Data.SQLite;
 using System.IO;
-using System.Windows.Shapes;
 
 namespace DigitalPart.Classes
 {

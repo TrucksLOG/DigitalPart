@@ -6,7 +6,7 @@
         xmlns:fa="http://schemas.fontawesome.io/icons/"
         xmlns:local="clr-namespace:DigitalPart" xmlns:local1="clr-namespace:DigitalPart.Classes"
         mc:Ignorable="d"
-        Title="DigitalPart" Height="450" Width="800" WindowStartupLocation="CenterScreen" WindowState="Maximized">
+        Title="DigitalPart" Height="450" Width="800" WindowStartupLocation="CenterScreen" WindowState="Maximized" Topmost="False">
     <Window.Resources>
         
         <SolidColorBrush x:Key="TabBackground" Color="#2D2D30"/>
@@ -60,7 +60,24 @@
                         <TextBlock Text="Übersicht" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
-                <TextBlock Text="Willkommen zur Übersicht!" Margin="10"/>
+                <StackPanel Orientation="Vertical" Margin="10,0,0,0">
+                    <TextBlock Text="Willkommen zur Übersicht!" Margin="0,0,0,5"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Deine Seriennumer: " Margin="0,0,0,5"/>
+                        <TextBox Text="{Binding SERIENNUMMER, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,5" BorderThickness="0"/>
+                        <Button x:Name="EnterLicense" Click="EnterLicense_Click" Content="Lizenz eingeben" Margin="10,-3,0,0" Padding="3" Background="LightPink" Foreground="Black"/>
+                        <Button x:Name="GetLicense" Click="GetLicense_Click" Content="Lizenz erhalten" Margin="10,-3,0,0" Padding="3" Background="Green" Foreground="Black"/>
+
+
+                    </StackPanel>
+                    <Border BorderBrush="Red" BorderThickness="2" CornerRadius="10" Height="Auto" Width="700" Padding="10" Margin="0,20,0,0">
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Text="Derzeit bestehen keine funktionalen Einschränkungen im Zusammenhang mit einer Lizenz." Margin="0,10,0,5" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Sämtliche Funktionen stehen im Moment auch bei nicht lizenzierten Produktversionen vollumfänglich zur Verfügung!" Margin="0,0,0,5" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                   </Border>
+         
+                </StackPanel>
             </TabItem>
 
             <TabItem x:Name="ProdukteTab">
@@ -82,6 +99,7 @@
                 </Grid>
 
             </TabItem>
+            
             <TabItem Header="Neues Produkt">
 
                     <StackPanel Width="400" HorizontalAlignment="Center">
@@ -284,6 +302,17 @@
                 </TabItem.Header>
                 <TextBlock Text="Lieferanteninformationen." Margin="10"/>
             </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <fa:ImageAwesome Icon="Code" Width="16" Height="16" Foreground="DarkSlateGray" Margin="0,0,5,0"/>
+                        <TextBlock Text="Einstellungen" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <TextBlock Text="Hier entstehen die Settings." Margin="10"/>
+            </TabItem>
+
         </TabControl>
 
 

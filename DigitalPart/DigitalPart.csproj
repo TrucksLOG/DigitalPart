@@ -85,6 +85,8 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Classes\REGISTRY.cs" />
+    <Compile Include="MainViewModel.cs" />
     <Compile Include="SeriennummerDialog.xaml.cs">
       <DependentUpon>SeriennummerDialog.xaml</DependentUpon>
     </Compile>
