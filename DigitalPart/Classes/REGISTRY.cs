@@ -1,7 +1,9 @@
 ﻿using Microsoft.Win32;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -10,6 +12,52 @@ namespace DigitalPart.Classes
 {
     public class REGISTRY
     {
+        private RegistryKey baseRegistryKey = Registry.CurrentUser;
+        public RegistryKey BaseRegistryKey
+        {
+            get { return baseRegistryKey; }
+            set { baseRegistryKey = value; }
+        }
+
+        [SecurityCritical]
+        public static void WRITE_REG(string SECTION, string VALUE, string WERT)
+        {
+            try
+            {
+                RegistryKey SoftwareKey = Registry.CurrentUser.OpenSubKey("Software", true);
+
+                if (SoftwareKey != null)
+                {
+                    RegistryKey AppNameKey = SoftwareKey.CreateSubKey("DigitalPart");
+                    var AppVersionKey = AppNameKey.CreateSubKey(SECTION);
+                    if (WERT != null) AppVersionKey.SetValue(VALUE, WERT);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error in @WRITE_REG: " + ex.Message + ex.StackTrace);
+            }
+        }
+
+
+        [SecurityCritical]
+        public static string READ_DATA(string SECTION, string VALUE)
+        {
+            try
+            {
+                string keyPath = @"HKEY_CURRENT_USER\Software\DigitalPart\" + SECTION;
+                object testValue = Registry.GetValue(keyPath, VALUE, null);
+
+                return testValue?.ToString();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error in REGISTRY.READ_DATA(): " + ex.Message + ex.StackTrace);
+                return null;
+            }
+        }
+
         public static string READ_SN()
         {
             string valueName = "SN";

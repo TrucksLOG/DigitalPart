@@ -25,6 +25,7 @@ namespace DigitalPart
         public MainWindow()
         {
             InitializeComponent();
+            DB.CreateDatabase();
 
             // Seriennummer aus Registry lesen
             string seriennummer = REGISTRY.READ_SN();
@@ -34,7 +35,7 @@ namespace DigitalPart
             {
                 SERIENNUMMER = seriennummer
             };
-
+      
             this.DataContext = viewModel;
 
             // Sichtbarkeit des Buttons anpassen
@@ -46,18 +47,10 @@ namespace DigitalPart
                 EnterLicense.Content = "Seriennummer eingeben";
             }
 
+          
 
         }
 
-
-        private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (ProdukteTab.IsSelected && !produkteGeladen)
-            {
-                LoadProdukte();
-                produkteGeladen = true;
-            }
-        }
 
 
         private void LoadProdukte()
@@ -81,89 +74,60 @@ namespace DigitalPart
 
         private void BtnSpeichern_Click(object sender, RoutedEventArgs e)
         {
-            string dbPath = "Produkte.db";
-            string bauform = ((ComboBoxItem)cmbBauform.SelectedItem).Content.ToString();
-
-
-            using (var connection = new SQLiteConnection($"Data Source={dbPath};Version=3;"))
+            try
             {
-                connection.Open();
+                string dbPath = "Produkte.db";
+                string bauform = ((ComboBoxItem)cmbBauform.SelectedItem).Content.ToString();
+                string bauart = ((ComboBoxItem)cmbBauart.SelectedItem).Content.ToString();
+                string lieferzeit = ((ComboBoxItem)cmbLieferzeit.SelectedItem).Content.ToString();
 
-                string insertQuery = @"
-            INSERT INTO Produkte 
-            (Bezeichnung, Bauform, Bauart, Kategorie, EK_Preis, VK_Preis, Lieferant, Lieferzeit, Lagerort, Notizen)
-            VALUES 
-            (@Bezeichnung, @Bauform, @Bauart, @Kategorie, @EK_Preis, @VK_Preis, @Lieferant, @Lieferzeit, @Lagerort, @Notizen);";
-
-                using (var command = new SQLiteCommand(insertQuery, connection))
+                using (var connection = new SQLiteConnection($"Data Source={dbPath};Version=3;"))
                 {
-                    command.Parameters.AddWithValue("@Bezeichnung", txtBezeichnung.Text);
-                    command.Parameters.AddWithValue("@Bauform", bauform);
-                    command.Parameters.AddWithValue("@Bauart", txtBauart.Text);
-                    command.Parameters.AddWithValue("@Kategorie", txtKategorie.Text);
-                    command.Parameters.AddWithValue("@EK_Preis", Convert.ToDouble(txtEKPreis.Text));
-                    command.Parameters.AddWithValue("@VK_Preis", Convert.ToDouble(txtVKPreis.Text));
-                    command.Parameters.AddWithValue("@Lieferant", txtLieferant.Text);
-                    command.Parameters.AddWithValue("@Lieferzeit", txtLieferzeit.Text);
-                    command.Parameters.AddWithValue("@Lagerort", txtLagerort.Text);
-                    command.Parameters.AddWithValue("@Notizen", txtNotizen.Text);
-                    command.ExecuteNonQuery();
-                }
-            }
+                    connection.Open();
 
-            MessageBox.Show("Produkt erfolgreich gespeichert.");
-            ClearForm();
+                    string insertQuery = @"
+                    INSERT INTO Produkte 
+                    (Bezeichnung, Bauform, Bauart, EK_Preis, VK_Preis, Lieferant, Lieferzeit, Lagerort, Notizen)
+                    VALUES 
+                    (@Bezeichnung, @Bauform, @Bauart, @EK_Preis, @VK_Preis, @Lieferant, @Lieferzeit, @Lagerort, @Notizen);";
+
+                    using (var command = new SQLiteCommand(insertQuery, connection))
+                    {
+                        command.Parameters.AddWithValue("@Bezeichnung", txtBezeichnung.Text);
+                        command.Parameters.AddWithValue("@Bauform", bauform);
+                        command.Parameters.AddWithValue("@Bauart", bauart);
+                        command.Parameters.AddWithValue("@EK_Preis", Convert.ToDouble(txtEKPreis.Text));
+                        command.Parameters.AddWithValue("@VK_Preis", Convert.ToDouble(txtVKPreis.Text));
+                        command.Parameters.AddWithValue("@Lieferant", txtLieferant.Text);
+                        command.Parameters.AddWithValue("@Lieferzeit", lieferzeit);
+                        command.Parameters.AddWithValue("@Lagerort", txtLagerort.Text);
+                        command.Parameters.AddWithValue("@Notizen", txtNotizen.Text);
+                        command.ExecuteNonQuery();
+                    }
+                }
+
+                MessageBox.Show("Produkt erfolgreich gespeichert.");
+                ClearForm();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fehler beim Speichern: {ex.Message}");
+            }
         }
 
         private void ClearForm()
         {
             txtBezeichnung.Text = "";
             cmbBauform.SelectedIndex = -1;
-            txtBauart.Text = "";
-            txtKategorie.Text = "";
+            cmbBauart.SelectedIndex = -1;
             txtEKPreis.Text = "";
             txtVKPreis.Text = "";
             txtLieferant.Text = "";
-            txtLieferzeit.Text = "";
+            cmbLieferzeit.SelectedIndex = -1;
             txtLagerort.Text = "";
             txtNotizen.Text = "";
         }
 
-        private void ProdukteGrid_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            var row = ItemsControl.ContainerFromElement(ProdukteGrid, e.OriginalSource as DependencyObject) as DataGridRow;
-            if (row != null)
-            {
-                row.IsSelected = true;
-            }
-        }
-
-
-        private void MenuItem_Loeschen_Click(object sender, RoutedEventArgs e)
-        {
-            if (ProdukteGrid.SelectedItem is DataRowView row)
-            {
-                string bezeichnung = row["ID"].ToString(); // oder ID, falls vorhanden
-
-                var result = MessageBox.Show($"Möchtest du '{bezeichnung}' wirklich löschen?", "Löschen bestätigen", MessageBoxButton.YesNo);
-                if (result == MessageBoxResult.Yes)
-                {
-                    using (var connection = new SQLiteConnection($"Data Source=Produkte.db;Version=3;"))
-                    {
-                        connection.Open();
-                        string deleteQuery = "DELETE FROM Produkte WHERE ID = @Id";
-
-                        using (var command = new SQLiteCommand(deleteQuery, connection))
-                        {
-                            command.Parameters.AddWithValue("@Id", bezeichnung);
-                            command.ExecuteNonQuery();
-                        }
-                    }
-
-                    LoadProdukte(); // Tabelle neu laden
-                }
-            }
-        }
 
         public async Task<string> IstSeriennummerOnlineGueltig(string seriennummer)
         {
@@ -204,6 +168,117 @@ namespace DigitalPart
             catch (Exception ex)
             {
                 MessageBox.Show($"Fehler beim Öffnen der Webseite: {ex.Message}", "Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
+        }
+        private void TopMostCheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            this.Topmost = true;
+        }
+
+        private void TopMostCheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            this.Topmost = false;
+        }
+
+        private void AddKondensatorVorlage(object sender, RoutedEventArgs e)
+        {
+            txtBezeichnung.Text = "10.000µF 63V Elektrolytkondensator";
+            cmbBauform.SelectedIndex = 0; // Zylindrisch
+            cmbBauart.SelectedIndex = 0; // Elektrolytkondensator
+            txtEKPreis.Text = "0.50";
+            txtVKPreis.Text = "1.50";
+            txtLieferant.Text = "Reichelt";
+            cmbLieferzeit.SelectedIndex = 1; // 3-5 Tage
+            txtLagerort.Text = "Regal A1";
+            txtNotizen.Text = "Standardkondensator für Netzteile";
+        }
+
+        private void AddWiderstandVorlage(object sender, RoutedEventArgs e)
+        {
+           txtBezeichnung.Text = "1kΩ 0.25W Widerstand";
+            cmbBauform.SelectedIndex = 1; // Axial
+            cmbBauart.SelectedIndex = 1; // Widerstand
+            txtEKPreis.Text = "0.02";
+            txtVKPreis.Text = "0.10";
+            txtLieferant.Text = "Mouser";
+            cmbLieferzeit.SelectedIndex = 2; // Sofort lieferbar
+            txtLagerort.Text = "Regal B2";
+            txtNotizen.Text = "Standardwiderstand für Prototypen";
+        }
+
+        private void AddSMDWiderstandVorlage(object sender, RoutedEventArgs e)
+        {
+            txtBezeichnung.Text = "10kΩ 0.1W SMD Widerstand 0805";
+            cmbBauform.SelectedIndex = 46; // SMD
+            cmbBauart.SelectedIndex = 1; // Widerstand
+            txtEKPreis.Text = "0.03";
+            txtVKPreis.Text = "0.12";
+            txtLieferant.Text = "Digi-Key";
+            cmbLieferzeit.SelectedIndex = 2; // Sofort lieferbar
+            txtLagerort.Text = "Regal C3";
+            txtNotizen.Text = "SMD Widerstand für Platinen";
+        }
+
+        private void AddSMDKondensatorVorlage(object sender, RoutedEventArgs e)
+        {
+            txtBezeichnung.Text = "100nF 50V SMD Keramikkondensator 0603";
+            cmbBauform.SelectedIndex = 45; // SMD 0603
+            cmbBauart.SelectedIndex = 2; // Keramikkondensator
+            txtEKPreis.Text = "0.01";
+            txtVKPreis.Text = "0.05";
+            txtLieferant.Text = "Arrow";
+            cmbLieferzeit.SelectedIndex = 2; // Sofort lieferbar
+            txtLagerort.Text = "Regal D4";
+            txtNotizen.Text = "SMD Kondensator für Hochfrequenzanwendungen";
+        }
+
+        private void ResetDatabase(object sender, RoutedEventArgs e)
+        {
+            DB.ResetDatabase();
+        }
+
+        private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // Nur reagieren, wenn ein TabItem wirklich ausgewählt wurde
+            if (TAB1.SelectedItem is TabItem selectedTab)
+            {
+                if (selectedTab == ProdukteTab && !produkteGeladen)
+                {
+                    LoadProdukte();
+                    produkteGeladen = true;
+                }
+            }
+
+        }
+
+        private void LoeschenButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && int.TryParse(btn.Tag?.ToString(), out int id))
+            {
+                var result = MessageBox.Show($"Möchtest du das Produkt mit ID {id} wirklich löschen?", "Löschen bestätigen", MessageBoxButton.YesNo);
+                if (result == MessageBoxResult.Yes)
+                {
+                    using var connection = new SQLiteConnection("Data Source=Produkte.db;Version=3;");
+                    connection.Open();
+
+                    string deleteQuery = "DELETE FROM Produkte WHERE ID = @Id";
+                    using var command = new SQLiteCommand(deleteQuery, connection);
+                    command.Parameters.AddWithValue("@Id", id);
+                    int rowsAffected = command.ExecuteNonQuery();
+
+                    if (rowsAffected > 0)
+                    {
+                        LoadProdukte(); // Aktualisiert die Anzeige
+                    }
+                    else
+                    {
+                        MessageBox.Show("Löschen fehlgeschlagen. Prüfe die ID.");
+                    }
+                }
+            } else
+            {
+                MessageBox.Show("Fehler: Konnte die Produkt-ID nicht ermitteln.", "Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
         }
