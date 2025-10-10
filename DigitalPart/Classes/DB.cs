@@ -37,7 +37,24 @@ namespace DigitalPart.Classes
                 {
                     command.ExecuteNonQuery();
                 }
+
+                string createTableQuery2 = @"
+                    CREATE TABLE IF NOT EXISTS Lieferanten (
+                        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Name  TEXT NOT NULL,
+                        Kontakt  TEXT,
+                        Telefon  TEXT,
+                        Email  TEXT,
+                        Webseite  TEXT
+                    );";
+
+                using (var command2 = new SQLiteCommand(createTableQuery2, connection))
+                {
+                    command2.ExecuteNonQuery();
+                }
             }
+
+
         }
 
         public static void ResetDatabase()
@@ -72,6 +89,21 @@ namespace DigitalPart.Classes
                 using (var command = new SQLiteCommand(createTableQuery, connection))
                 {
                     command.ExecuteNonQuery();
+                }
+
+                string createTableQuery2 = @"
+                    CREATE TABLE IF NOT EXISTS Lieferanten (
+                        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Name  TEXT NOT NULL,
+                        Kontakt  TEXT,
+                        Telefon  TEXT,
+                        Email  TEXT,
+                        Webseite  TEXT
+                    );";
+
+                using (var command2 = new SQLiteCommand(createTableQuery2, connection))
+                {
+                    command2.ExecuteNonQuery();
                 }
             }
             MessageBox.Show("Die Datenbank wurde zurückgesetzt.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);

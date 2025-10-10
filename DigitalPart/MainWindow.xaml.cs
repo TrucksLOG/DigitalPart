@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SQLite;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Security.Policy;
 using System.Threading.Tasks;
@@ -20,6 +22,7 @@ namespace DigitalPart
     public partial class MainWindow : Window
     {
         private static string dbFile = "Produkte.db";
+
         private bool produkteGeladen = false;
         public static string Seriennummer { get; set; }
 
@@ -67,7 +70,7 @@ namespace DigitalPart
         }
 
 
-        private List<Produkt> LoadProdukte(string suchtext = null)
+        private List<Produkt> LoadProdukte(string suchtext = null, string bauart = null)
         {
             var result = new List<Produkt>();
 
@@ -77,15 +80,20 @@ namespace DigitalPart
             {
                 connection.Open();
 
-                string query = (string.IsNullOrWhiteSpace(suchtext))
-                    ? "SELECT * FROM Produkte"
-                    : "SELECT * FROM Produkte WHERE LOWER(Bezeichnung) LIKE @suchtext";
+                string query = "SELECT * FROM Produkte WHERE 1=1";
+                if (!string.IsNullOrWhiteSpace(suchtext))
+                    query += " AND LOWER(Bezeichnung) LIKE @suchtext";
+                if (!string.IsNullOrWhiteSpace(bauart) && bauart != "Alle")
+                    query += " AND LOWER(Bauart) = @bauart";
 
                 using (var command = new SQLiteCommand(query, connection))
                 {
                     if (!string.IsNullOrWhiteSpace(suchtext))
                         command.Parameters.AddWithValue("@suchtext", $"%{suchtext.ToLower()}%");
+                    if (!string.IsNullOrWhiteSpace(bauart) && bauart != "Alle")
+                        command.Parameters.AddWithValue("@bauart", bauart.ToLower());
 
+       
                     using (var reader = command.ExecuteReader())
                     {
                         while (reader.Read())
@@ -121,6 +129,9 @@ namespace DigitalPart
                 string bauart = ((ComboBoxItem)cmbBauart.SelectedItem).Content.ToString();
                 string lieferzeit = ((ComboBoxItem)cmbLieferzeit.SelectedItem).Content.ToString();
 
+                int lieferantenId = (int)LieferantenBox.SelectedValue;
+
+
                 using (var connection = new SQLiteConnection($"Data Source={dbPath};Version=3;"))
                 {
                     connection.Open();
@@ -138,7 +149,7 @@ namespace DigitalPart
                         command.Parameters.AddWithValue("@Bauart", bauart);
                         command.Parameters.AddWithValue("@EK_Preis", Convert.ToDouble(txtEKPreis.Text));
                         command.Parameters.AddWithValue("@VK_Preis", Convert.ToDouble(txtVKPreis.Text));
-                        command.Parameters.AddWithValue("@Lieferant", txtLieferant.Text);
+                        command.Parameters.AddWithValue("@Lieferant", lieferantenId);
                         command.Parameters.AddWithValue("@Lieferzeit", lieferzeit);
                         command.Parameters.AddWithValue("@Lagerort", txtLagerort.Text);
                         command.Parameters.AddWithValue("@Notizen", txtNotizen.Text);
@@ -162,7 +173,7 @@ namespace DigitalPart
             cmbBauart.SelectedIndex = -1;
             txtEKPreis.Text = "";
             txtVKPreis.Text = "";
-            txtLieferant.Text = "";
+            LieferantenBox.SelectedIndex = -1;
             cmbLieferzeit.SelectedIndex = -1;
             txtLagerort.Text = "";
             txtNotizen.Text = "";
@@ -228,7 +239,7 @@ namespace DigitalPart
             cmbBauart.SelectedIndex = 0; // Elektrolytkondensator
             txtEKPreis.Text = "0.50";
             txtVKPreis.Text = "1.50";
-            txtLieferant.Text = "Reichelt";
+            LieferantenBox.SelectedIndex = 1;
             cmbLieferzeit.SelectedIndex = 1; // 3-5 Tage
             txtLagerort.Text = "Regal A1";
             txtNotizen.Text = "Standardkondensator für Netzteile";
@@ -241,7 +252,7 @@ namespace DigitalPart
             cmbBauart.SelectedIndex = 1; // Widerstand
             txtEKPreis.Text = "0.02";
             txtVKPreis.Text = "0.10";
-            txtLieferant.Text = "Mouser";
+            LieferantenBox.SelectedIndex = 1;
             cmbLieferzeit.SelectedIndex = 2; // Sofort lieferbar
             txtLagerort.Text = "Regal B2";
             txtNotizen.Text = "Standardwiderstand für Prototypen";
@@ -254,7 +265,7 @@ namespace DigitalPart
             cmbBauart.SelectedIndex = 1; // Widerstand
             txtEKPreis.Text = "0.03";
             txtVKPreis.Text = "0.12";
-            txtLieferant.Text = "Digi-Key";
+            LieferantenBox.SelectedIndex = 1;
             cmbLieferzeit.SelectedIndex = 2; // Sofort lieferbar
             txtLagerort.Text = "Regal C3";
             txtNotizen.Text = "SMD Widerstand für Platinen";
@@ -267,7 +278,7 @@ namespace DigitalPart
             cmbBauart.SelectedIndex = 2; // Keramikkondensator
             txtEKPreis.Text = "0.01";
             txtVKPreis.Text = "0.05";
-            txtLieferant.Text = "Arrow";
+            LieferantenBox.SelectedIndex = 1;
             cmbLieferzeit.SelectedIndex = 2; // Sofort lieferbar
             txtLagerort.Text = "Regal D4";
             txtNotizen.Text = "SMD Kondensator für Hochfrequenzanwendungen";
@@ -283,6 +294,11 @@ namespace DigitalPart
             if (ProdukteTab.IsSelected)
             {
                 ProdukteGrid.ItemsSource = LoadProdukte();
+            }
+
+            if(NewBauteilTab.IsSelected)
+            {
+                LieferantenBox.ItemsSource = LoadLieferanten();
             }
 
         }
@@ -324,7 +340,139 @@ namespace DigitalPart
             ProdukteGrid.ItemsSource = LoadProdukte(suchbegriff);
         }
 
+        public class Lieferant
+        {
+            public int ID { get; set; }
+            public string Name { get; set; }
+            public string Kontakt { get; set; }
+            public string Telefon { get; set; }
+            public string Email { get; set; }
+            public string Webseite { get; set; }
+        }
 
+
+        private List<Lieferant> LoadLieferanten()
+        {
+            var result = new List<Lieferant>();
+
+            string dbPath = "Produkte.db";
+
+            if (!File.Exists(dbPath)) return result;
+
+            using (var connection = new SQLiteConnection($"Data Source={dbPath};Version=3;"))
+            {
+                connection.Open();
+                string query = "SELECT * FROM Lieferanten";
+
+                using (var command = new SQLiteCommand(query, connection))
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        result.Add(new Lieferant
+                        {
+                            ID = Convert.ToInt32(reader["ID"]),
+                            Name = reader["Name"].ToString(),
+                            Kontakt = reader["Kontakt"].ToString(),
+                            Telefon = reader["Telefon"].ToString(),
+                            Email = reader["Email"].ToString(),
+                            Webseite = reader["Webseite"].ToString()
+                        });
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            LieferantenGrid.ItemsSource = LoadLieferanten();
+
+            ProdukteGrid.ItemsSource = LoadProdukte();
+        }
+
+        private void SpeichernButton_Click(object sender, RoutedEventArgs e)
+        {
+            string name = NameBox.Text.Trim();
+            string kontakt = KontaktBox.Text.Trim();
+            string telefon = TelefonBox.Text.Trim();
+            string email = EmailBox.Text.Trim();
+            string webseite = WebseiteBox.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                MessageBox.Show("Name ist erforderlich.");
+                return;
+            }
+
+            using (var connection = new SQLiteConnection($"Data Source={dbFile};Version=3;"))
+            {
+                connection.Open();
+
+                string query = @"INSERT INTO Lieferanten (Name, Kontakt, Telefon, Email, Webseite)
+                         VALUES (@name, @kontakt, @telefon, @email, @webseite)";
+
+                using (var command = new SQLiteCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@name", name);
+                    command.Parameters.AddWithValue("@kontakt", kontakt);
+                    command.Parameters.AddWithValue("@telefon", telefon);
+                    command.Parameters.AddWithValue("@email", email);
+                    command.Parameters.AddWithValue("@webseite", webseite);
+
+                    command.ExecuteNonQuery();
+                }
+            }
+
+            MessageBox.Show("Lieferant erfolgreich gespeichert.");
+            ClearFormLieferanten();
+            LieferantenGrid.ItemsSource = LoadLieferanten(); // Tabelle aktualisieren
+        }
+
+        private void ClearFormLieferanten()
+        {
+            NameBox.Text = "";
+            KontaktBox.Text = "";
+            TelefonBox.Text = "";
+            EmailBox.Text = "";
+            WebseiteBox.Text = "";
+        }
+
+        public class Lieferanten
+        {
+            public int ID { get; set; }
+            public string Name { get; set; }
+        }
+
+
+        private List<Lieferant> LoadLieferantenCMB()
+        {
+            var result = new List<Lieferant>();
+
+            if (!File.Exists(dbFile)) return result;
+
+            using (var connection = new SQLiteConnection($"Data Source={dbFile};Version=3;"))
+            {
+                connection.Open();
+                string query = "SELECT ID, Name FROM Lieferanten";
+
+                using (var command = new SQLiteCommand(query, connection))
+                using (var reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        result.Add(new Lieferant
+                        {
+                            ID = Convert.ToInt32(reader["ID"]),
+                            Name = reader["Name"].ToString()
+                        });
+                    }
+                }
+            }
+
+            return result;
+        }
 
     }
 }

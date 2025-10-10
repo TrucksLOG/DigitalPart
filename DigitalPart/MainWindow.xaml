@@ -6,7 +6,7 @@
         xmlns:fa="http://schemas.fontawesome.io/icons/"
         xmlns:local="clr-namespace:DigitalPart" xmlns:local1="clr-namespace:DigitalPart.Classes"
         mc:Ignorable="d"
-        Title="DigitalPart" Height="450" Width="800" WindowStartupLocation="CenterScreen" WindowState="Maximized" Topmost="False">
+        Title="DigitalPart" Height="450" Width="800" WindowStartupLocation="CenterScreen" WindowState="Maximized" Topmost="False" Loaded="Window_Loaded">
     <Window.Resources>
         
         <SolidColorBrush x:Key="TabBackground" Color="#2D2D30"/>
@@ -88,7 +88,10 @@
                     </StackPanel>
                 </TabItem.Header>
                 <StackPanel Margin="10">
+                    
 
+
+                    
                     <!-- 🔍 Suchfeld -->
                     <TextBox x:Name="SuchTextBox"
                  Width="300"
@@ -141,7 +144,7 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <fa:ImageAwesome Icon="Plus" Width="16" Height="16" Foreground="DarkSlateGray" Margin="0,0,5,0"/>
-                        <TextBlock Text="Neues Bauteil" VerticalAlignment="Center"/>
+                        <TextBlock Text="Neues Produkt" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
                 <Grid Width="1000">
@@ -341,7 +344,12 @@
                             <TextBox x:Name="txtVKPreis"/>
 
                             <Label Content="Lieferant"/>
-                            <TextBox x:Name="txtLieferant"/>
+                            <ComboBox x:Name="LieferantenBox"
+                              Width="300"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="ID"
+                              Margin="0,0,0,5"/>
+
 
                             <Label Content="Lieferzeit"/>
                             <ComboBox x:Name="cmbLieferzeit" SelectedIndex="0">
@@ -382,15 +390,107 @@
             </TabItem>
 
 
-            <TabItem x:Name="LieferantenTab">
+           <TabItem x:Name="LieferantenTab">
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <fa:ImageAwesome Icon="Truck" Width="16" Height="16" Foreground="DarkSlateGray" Margin="0,0,5,0"/>
                         <TextBlock Text="Lieferanten" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
-                <TextBlock Text="Lieferanteninformationen." Margin="10"/>
+
+                <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0,10,0,0">
+
+                    <TextBlock Text="Lieferanteninformationen." Margin="10"/>
+
+                    <DataGrid x:Name="LieferantenGrid"
+          AutoGenerateColumns="False"
+          Margin="10"
+          IsReadOnly="True"
+          SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding ID}" Width="50"/>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="200"/>
+                            <DataGridTextColumn Header="Kontakt" Binding="{Binding Kontakt}" Width="200"/>
+                            <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="150"/>
+                            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200"/>
+                            <DataGridTextColumn Header="Webseite" Binding="{Binding Webseite}" Width="200"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                </StackPanel>
             </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <fa:ImageAwesome Icon="Plus" Width="16" Height="16" Foreground="DarkSlateGray" Margin="0,0,5,0"/>
+                        <TextBlock Text="Neuer Lieferant" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+
+                <StackPanel Orientation="Vertical" Margin="10,20,0,0">
+                    <TextBlock Text="Neuer Lieferant eintragen" FontSize="16" FontWeight="Bold" Margin="10,0,0,10"/>
+
+                    <GroupBox Header="Neuen Lieferanten hinzufügen" Margin="10" Width="500">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Hinweis -->
+                            <TextBlock Grid.ColumnSpan="2"
+                           Text="Felder mit * sind Pflichtfelder."
+                           Foreground="Red"
+                           FontWeight="Bold"
+                           Margin="0,0,0,10"/>
+
+                            <!-- Name -->
+                            <Label Grid.Row="1" Grid.Column="0" Content="Name*" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="NameBox" Margin="0,0,0,5"/>
+
+                            <!-- Kontakt -->
+                            <Label Grid.Row="2" Grid.Column="0" Content="Kontakt" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="KontaktBox" Margin="0,0,0,5"/>
+
+                            <!-- Telefon -->
+                            <Label Grid.Row="3" Grid.Column="0" Content="Telefon" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="TelefonBox" Margin="0,0,0,5"/>
+
+                            <!-- E-Mail -->
+                            <Label Grid.Row="4" Grid.Column="0" Content="E-Mail" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" x:Name="EmailBox" Margin="0,0,0,5"/>
+
+                            <!-- Webseite -->
+                            <Label Grid.Row="5" Grid.Column="0" Content="Webseite" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="5" Grid.Column="1" x:Name="WebseiteBox" Margin="0,0,0,10"/>
+
+                            <!-- Button -->
+                            <Button Grid.Row="6" Grid.ColumnSpan="2"
+                            Content="Lieferant speichern"
+                            Click="SpeichernButton_Click"
+                            Background="Green"
+                            Foreground="White"
+                            Padding="5"
+                            HorizontalAlignment="Right"/>
+                        </Grid>
+                    </GroupBox>
+
+
+
+                </StackPanel>
+
+            </TabItem>
+
 
             <TabItem>
                 <TabItem.Header>
