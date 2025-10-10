@@ -1,5 +1,6 @@
 ﻿using DigitalPart.Classes;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SQLite;
 using System.Diagnostics;
@@ -51,26 +52,65 @@ namespace DigitalPart
 
         }
 
-
-
-        private void LoadProdukte()
+        public class Produkt
         {
-            if (!System.IO.File.Exists(dbFile)) return;
+            public int ID { get; set; }
+            public string Bezeichnung { get; set; }
+            public string Bauform { get; set; }
+            public string Bauart { get; set; }
+            public decimal EK_Preis { get; set; }
+            public decimal VK_Preis { get; set; }
+            public string Lieferant { get; set; }
+            public string Lieferzeit { get; set; }
+            public string Lagerort { get; set; }
+            public string Notizen { get; set; }
+        }
+
+
+        private List<Produkt> LoadProdukte(string suchtext = null)
+        {
+            var result = new List<Produkt>();
+
+            if (!System.IO.File.Exists(dbFile)) return result;
 
             using (var connection = new SQLiteConnection($"Data Source={dbFile};Version=3;"))
             {
                 connection.Open();
-                string query = "SELECT * FROM Produkte";
+
+                string query = (string.IsNullOrWhiteSpace(suchtext))
+                    ? "SELECT * FROM Produkte"
+                    : "SELECT * FROM Produkte WHERE LOWER(Bezeichnung) LIKE @suchtext";
 
                 using (var command = new SQLiteCommand(query, connection))
-                using (var adapter = new SQLiteDataAdapter(command))
                 {
-                    DataTable dt = new DataTable();
-                    adapter.Fill(dt);
-                    ProdukteGrid.ItemsSource = dt.DefaultView;
+                    if (!string.IsNullOrWhiteSpace(suchtext))
+                        command.Parameters.AddWithValue("@suchtext", $"%{suchtext.ToLower()}%");
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            result.Add(new Produkt
+                            {
+                                ID = Convert.ToInt32(reader["ID"]),
+                                Bezeichnung = reader["Bezeichnung"].ToString(),
+                                Bauform = reader["Bauform"].ToString(),
+                                Bauart = reader["Bauart"].ToString(),
+                                EK_Preis = Convert.ToDecimal(reader["EK_Preis"]),
+                                VK_Preis = Convert.ToDecimal(reader["VK_Preis"]),
+                                Lieferant = reader["Lieferant"].ToString(),
+                                Lieferzeit = reader["Lieferzeit"].ToString(),
+                                Lagerort = reader["Lagerort"].ToString(),
+                                Notizen = reader["Notizen"].ToString()
+                            });
+                        }
+                    }
                 }
             }
+
+            return result;
         }
+
 
         private void BtnSpeichern_Click(object sender, RoutedEventArgs e)
         {
@@ -240,14 +280,9 @@ namespace DigitalPart
 
         private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            // Nur reagieren, wenn ein TabItem wirklich ausgewählt wurde
-            if (TAB1.SelectedItem is TabItem selectedTab)
+            if (ProdukteTab.IsSelected)
             {
-                if (selectedTab == ProdukteTab && !produkteGeladen)
-                {
-                    LoadProdukte();
-                    produkteGeladen = true;
-                }
+                ProdukteGrid.ItemsSource = LoadProdukte();
             }
 
         }
@@ -282,5 +317,14 @@ namespace DigitalPart
             }
 
         }
+
+        private void SuchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string suchbegriff = SuchTextBox.Text.ToLower();
+            ProdukteGrid.ItemsSource = LoadProdukte(suchbegriff);
+        }
+
+
+
     }
 }

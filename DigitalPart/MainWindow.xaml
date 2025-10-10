@@ -87,44 +87,54 @@
                         <TextBlock Text="Produkte" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
+                <StackPanel Margin="10">
 
-                <DataGrid x:Name="ProdukteGrid" AutoGenerateColumns="False" ItemsSource="{Binding ProdukteListe}">
-                    <DataGrid.Columns>
-                        <!-- Beispielspalten -->
-                        <DataGridTextColumn Header="ID" Binding="{Binding ID}"/>
-                        <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Bezeichnung}"/>
-                        <DataGridTextColumn Header="Bauform" Binding="{Binding Bauform}"/>
-                        <DataGridTextColumn Header="Bauart" Binding="{Binding Bauart}"/>
-                        <DataGridTextColumn Header="EK-Preis" Binding="{Binding EK_Preis}"/>
-                        <DataGridTextColumn Header="VK-Preis" Binding="{Binding VK_Preis}"/>
-                        <DataGridTextColumn Header="Lierferant" Binding="{Binding Lieferant}"/>
-                        <DataGridTextColumn Header="Lieferzeit" Binding="{Binding Lieferzeit}"/>
-                        <DataGridTextColumn Header="Lagerort" Binding="{Binding Lagerort}"/>
-                        <DataGridTextColumn Header="Notizen" Binding="{Binding Notizen}"/>
+                    <!-- 🔍 Suchfeld -->
+                    <TextBox x:Name="SuchTextBox"
+                 Width="300"
+                 Height="30"
+                 Margin="0,0,0,10"
+                 TextChanged="SuchTextBox_TextChanged"/>
 
-                        <!-- Weitere Spalten hier... -->
+                    <!-- 📦 Produktliste -->
+                    <DataGrid x:Name="ProdukteGrid" AutoGenerateColumns="False" ItemsSource="{Binding ProdukteListe}">
 
-                        <!-- Löschen-Button -->
-                        <DataGridTemplateColumn Header="Aktion" Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <Button Content="Löschen"
+                        <DataGrid.Columns>
+                            <!-- Beispielspalten -->
+                            <DataGridTextColumn Header="ID" Binding="{Binding ID}"/>
+                            <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Bezeichnung}"/>
+                            <DataGridTextColumn Header="Bauform" Binding="{Binding Bauform}"/>
+                            <DataGridTextColumn Header="Bauart" Binding="{Binding Bauart}"/>
+                            <DataGridTextColumn Header="EK-Preis" Binding="{Binding EK_Preis}"/>
+                            <DataGridTextColumn Header="VK-Preis" Binding="{Binding VK_Preis}"/>
+                            <DataGridTextColumn Header="Lierferant" Binding="{Binding Lieferant}"/>
+                            <DataGridTextColumn Header="Lieferzeit" Binding="{Binding Lieferzeit}"/>
+                            <DataGridTextColumn Header="Lagerort" Binding="{Binding Lagerort}"/>
+                            <DataGridTextColumn Header="Notizen" Binding="{Binding Notizen}"/>
+
+                            <!-- Weitere Spalten hier... -->
+
+                            <!-- Löschen-Button -->
+                            <DataGridTemplateColumn Header="Aktion" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="Löschen"
                                         Click="LoeschenButton_Click"
                                         Tag="{Binding ID}"
                                         Background="Red"
                                         Foreground="White"
                                         Padding="5"
                                         Margin="5,0,0,0"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
 
-                    </DataGrid.Columns>
-                </DataGrid>
+                        </DataGrid.Columns>
+                    </DataGrid>
 
-
+                </StackPanel>
             </TabItem>
             
             <TabItem x:Name="NewBauteilTab">
